@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #fff2f5;
+  --foreground: #28171b;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--foreground);
+  background: linear-gradient(180deg, #fff2f5 0%, #fff7f9 45%, #fde8ee 100%);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .gold-gradient-text {
+    background: linear-gradient(135deg, #dc4e78 0%, #eb7598 50%, #b88e42 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .rose-gradient-text {
+    background: linear-gradient(135deg, #bd355e 0%, #dc4e78 55%, #eb7598 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}

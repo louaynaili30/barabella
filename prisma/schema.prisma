@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String   @default("Admin BARABELLA")
+  createdAt    DateTime @default(now())
+}
+
+model SalonSettings {
+  id              Int      @id @default(1)
+  salonName       String   @default("BARABELLA")
+  tagline         String   @default("BARABELLA, Votre beauté commence au bout des doigts")
+  logoUrl         String   @default("/images/barabella-logo.jpg")
+  phone           String   @default("+216 20 000 000")
+  whatsappNumber  String   @default("21620000000")
+  instagramUrl    String   @default("https://instagram.com/barabella.studio")
+  address         String   @default("Tunis, Tunisie")
+  openingHours    String   @default("Lun - Sam : 09h30 - 19h00")
+  currency        String   @default("DT")
+  slotDurationMin Int      @default(60)
+  updatedAt       DateTime @updatedAt
+}
+
+model Service {
+  id            String  @id @default(cuid())
+  slug          String  @unique // "hands" | "feet" | "both"
+  nameFr        String
+  descriptionFr String  @default("")
+  price         Float
+  active        Boolean @default(true)
+  sortOrder     Int     @default(0)
+}
+
+model NailShape {
+  id        String  @id @default(cuid())
+  slug      String  @unique // "square" | "almond" | etc.
+  nameFr    String
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+model NailColor {
+  id        String  @id @default(cuid())
+  nameFr    String
+  hexCode   String
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+model WeeklyAvailability {
+  id        String  @id @default(cuid())
+  dayOfWeek Int     @unique // 0 = Dimanche, 1 = Lundi, ..., 6 = Samedi
+  isOpen    Boolean @default(true)
+  timeSlots String  @default("[]") // JSON array of "HH:mm"
+}
+
+model DateOverride {
+  id          String  @id @default(cuid())
+  date        String  @unique // "YYYY-MM-DD"
+  isBlocked   Boolean @default(false)
+  reason      String  @default("")
+  customSlots String? // JSON array of "HH:mm" if overriding weekly slots
+}
+
+model Appointment {
+  id            String   @id @default(cuid())
+  clientName    String
+  clientPhone   String
+  note          String   @default("")
+  serviceSlug   String
+  serviceName   String
+  shapeSlug     String
+  shapeName     String
+  designJson    String   @default("{}")
+  colorSummary  String
+  modelType     String   @default("custom") // "gallery" | "custom"
+  galleryItemId String?
+  modelTitle    String   @default("")
+  date          String   // "YYYY-MM-DD"
+  time          String   // "HH:mm"
+  price         Float
+  status        String   @default("NEW") // "NEW" | "CONFIRMED" | "CANCELED" | "DONE"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([date, status])
+}
+
+model GalleryItem {
+  id         String          @id @default(cuid())
+  title      String
+  category   String          // "hands" | "feet"
+  imageUrl   String
+  likesCount Int             @default(0)
+  createdAt  DateTime        @default(now())
+  reviews    GalleryReview[]
+}
+
+model GalleryReview {
+  id            String      @id @default(cuid())
+  galleryItemId String
+  galleryItem   GalleryItem @relation(fields: [galleryItemId], references: [id], onDelete: Cascade)
+  authorName    String
+  rating        Int         @default(5)
+  comment       String
+  createdAt     DateTime    @default(now())
+
+  @@index([galleryItemId])
+}
+
+model Promotion {
+  id              String   @id @default(cuid())
+  title           String
+  description     String
+  imageUrl        String   @default("")
+  discountPercent Int      @default(0)
+  startDate       String   // "YYYY-MM-DD"
+  endDate         String   // "YYYY-MM-DD"
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+}
