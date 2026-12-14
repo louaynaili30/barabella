@@ -113,18 +113,37 @@ Toutes les photos envoyées depuis `/admin` (Galerie, Promotions, Logo) sont **c
 
 ---
 
-## 4. Configurer les notifications WhatsApp gratuites (CallMeBot)
+## 4. Configurer les notifications gratuites (WhatsApp CallMeBot et/ou E-mail SMTP)
 
-À chaque nouvelle réservation, le propriétaire reçoit automatiquement sur WhatsApp :
+À chaque nouvelle réservation, **BARABELLA** peut vous notifier **simultanément** par **WhatsApp** et par **E-mail SMTP** (les deux paramètres sont indépendants et 100 % gratuits).
+
+### Option A — Notifications par E-mail via SMTP Gmail (100 % gratuit, sans limite de places)
+L'e-mail reçu contient le récapitulatif complet du rendez-vous **+ un bouton direct « Répondre sur WhatsApp »** pour contacter la cliente en 1 clic.
+
+1. Utilisez votre compte Google gratuit (**Gmail**) et activez la **Validation en deux étapes** dans [myaccount.google.com/security](https://myaccount.google.com/security).
+2. Allez dans **Sécurité → Mots de passe des applications** ([myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)).
+3. Créez un mot de passe d'application nommé `BARABELLA` : Google génère un code de **16 caractères** (ex. `abcd efgh ijkl mnop` — saisissez-le sans espaces dans `SMTP_PASS`).
+4. Ajoutez ces variables dans `.env` et sur Vercel :
+   ```env
+   EMAIL_PROVIDER="smtp"
+   SMTP_HOST="smtp.gmail.com"
+   SMTP_PORT="465"
+   SMTP_SECURE="true"
+   SMTP_USER="votre.email@gmail.com"
+   SMTP_PASS="votre_mot_de_passe_application_16_caracteres"
+   SMTP_FROM="BARABELLA <votre.email@gmail.com>"
+   NOTIFICATION_EMAIL="votre.email@gmail.com"
+   ```
+
+### Option B — Notifications WhatsApp gratuites via CallMeBot
 > `Nouveau RDV chez BARABELLA: [nom], [téléphone], [prestation], [forme], [couleur(s)], [date], [heure], [prix]`
 
 Les clientes disposent également d'un bouton **Envoyer un message sur WhatsApp** (`wa.me`, 100 % gratuit) après la confirmation de leur rendez-vous, et vous pouvez leur écrire en un clic depuis `/admin`.
 
-### Étapes pour obtenir votre clé CallMeBot gratuite
 1. Ouvrez la page officielle **[callmebot.com/blog/free-api-whatsapp-messages](https://www.callmebot.com/blog/free-api-whatsapp-messages/)**.
-2. Ajoutez le numéro du bot CallMeBot affiché sur cette page à vos contacts WhatsApp.
+2. Ajoutez le numéro du bot CallMeBot affiché sur cette page à vos contacts WhatsApp *(si le bot indique temporairement « full », réessayez plus tard et utilisez l'e-mail SMTP en attendant)*.
 3. Envoyez le message d'activation indiqué sur la page (ex. `I allow callmebot to send me messages`) au bot depuis votre numéro WhatsApp.
-4. Le bot vous répond immédiatement avec votre **`apikey`**.
+4. Le bot vous répond avec votre **`apikey`**.
 5. Ajoutez ces variables dans `.env` / Vercel (avec l'indicatif pays, ex. `216XXXXXXXX` pour la Tunisie) :
    ```env
    WHATSAPP_PROVIDER="callmebot"
@@ -143,7 +162,8 @@ Les clientes disposent également d'un bouton **Envoyer un message sur WhatsApp*
    - `DATABASE_URL` (votre URL Neon ou Supabase Postgres)
    - `JWT_SECRET` (une longue phrase aléatoire de 32+ caractères)
    - `STORAGE_PROVIDER` (`cloudinary` ou `supabase`) + les clés associées (Section 3)
-   - `WHATSAPP_PROVIDER` (`callmebot`) + `CALLMEBOT_PHONE` + `CALLMEBOT_API_KEY` (Section 4)
+   - `WHATSAPP_PROVIDER` (`callmebot` ou `none`) + `CALLMEBOT_PHONE` + `CALLMEBOT_API_KEY` (Section 4)
+   - `EMAIL_PROVIDER` (`smtp` ou `none`) + `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `NOTIFICATION_EMAIL` (Section 4)
 5. Cliquez sur **Deploy**. *(Le script `build` bascule automatiquement `prisma/schema.prisma` sur `postgresql` lorsque `DATABASE_URL` commence par `postgresql://`.)*
 6. Une fois déployé, initialisez les tables et données par défaut dans votre base Neon/Supabase depuis votre terminal local :
    ```bash

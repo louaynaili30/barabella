@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getAvailableSlotsForDate } from "@/lib/availability";
 import { sendBookingWhatsAppNotifications } from "@/lib/whatsapp";
+import { sendBookingEmailNotification } from "@/lib/email";
 
 const bookingSchema = z.object({
   clientName: z.string().min(2, "Nom complet requis").max(100),
@@ -114,26 +115,32 @@ export async function POST(request: NextRequest) {
       ? `${appointment.colorSummary} (Modèle: ${resolvedModelTitle})`
       : appointment.colorSummary;
 
-    const whatsappStatus = await sendBookingWhatsAppNotifications(
-      {
-        clientName: appointment.clientName,
-        clientPhone: appointment.clientPhone,
-        serviceName: appointment.serviceName,
-        shapeName: appointment.shapeName,
-        colorSummary: colorAndModel,
-        date: appointment.date,
-        time: appointment.time,
-        price: appointment.price,
-        currency,
-      },
-      settings?.whatsappNumber
-    );
+    const notificationPayload = {
+      clientName: appointment.clientName,
+      clientPhone: appointment.clientPhone,
+      serviceName: appointment.serviceName,
+      shapeName: appointment.shapeName,
+      colorSummary: colorAndModel,
+      date: appointment.date,
+      time: appointment.time,
+      price: appointment.price,
+      currency,
+    };
+
+    const [whatsappStatus, emailSent] = await Promise.all([
+      sendBookingWhatsAppNotifications(
+        notificationPayload,
+        settings?.whatsappNumber
+      ),
+      sendBookingEmailNotification(notificationPayload, appointment.note),
+    ]);
 
     return NextResponse.json(
       {
         appointment,
         currency,
         whatsappStatus,
+        emailSent,
       },
       { status: 201 }
     );
